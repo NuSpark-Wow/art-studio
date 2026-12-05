@@ -34,7 +34,7 @@
     var title = reason === "budget" ? "You've reached this month's limit" : reason === "preview" ? "This is a members feature" : "You've used your tries";
     var text = reason === "budget"
       ? "Your membership has hit its monthly usage limit. It resets at the start of next month. Questions? Contact us at nusparklearnwow.com/support."
-      : "Join LearnWow to unlock all 40+ experiences. 7-day trial, then $29.99/month. Cancel anytime.";
+      : "Join LearnWow to unlock all 50+ experiences. 7-day trial, then $29.99/month. Cancel anytime.";
     var box = document.createElement("div");
     box.setAttribute("style", "position:fixed;inset:0;z-index:2147483647;background:rgba(10,25,60,.72);display:flex;align-items:center;justify-content:center;padding:20px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif");
     var btn = "display:inline-block;margin:6px;padding:14px 28px;border-radius:40px;font-weight:800;font-size:17px;text-decoration:none;";
@@ -67,7 +67,7 @@
       nudged = true;
       var n = document.createElement("div");
       n.setAttribute("style", "position:fixed;left:12px;bottom:58px;z-index:2147483646;max-width:300px;background:#fff;color:#123166;border-radius:14px;padding:12px 14px;font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;box-shadow:0 10px 26px rgba(0,0,0,.3);border-top:4px solid #F2B33D");
-      n.innerHTML = '<b>One try left!</b><br>Members get every one of the 40+ experiences, with no limits. Start with a 7-day trial and cancel anytime.<div style="margin-top:8px"><a target="_top" href="' + JOIN + '" style="background:#F2B33D;color:#123166;font-weight:800;padding:7px 14px;border-radius:999px;text-decoration:none">See membership</a> <button type="button" style="background:none;border:0;color:#123166;text-decoration:underline;cursor:pointer;font-size:13px">Got it</button></div>';
+      n.innerHTML = '<b>One try left!</b><br>Members get every one of the 50+ experiences, with no limits. Start with a 7-day trial and cancel anytime.<div style="margin-top:8px"><a target="_top" href="' + JOIN + '" style="background:#F2B33D;color:#123166;font-weight:800;padding:7px 14px;border-radius:999px;text-decoration:none">See membership</a> <button type="button" style="background:none;border:0;color:#123166;text-decoration:underline;cursor:pointer;font-size:13px">Got it</button></div>';
       n.querySelector("button").onclick = function () { n.remove(); };
       (document.body || document.documentElement).appendChild(n);
       setTimeout(function () { if (n.parentNode) n.remove(); }, 15000);
@@ -179,6 +179,19 @@ aside.coach{background:#fff;border:1px solid var(--line);border-radius:12px;disp
 .msg ul{margin:4px 0 4px 18px;padding:0}
 .ask{border-top:1px solid var(--line);padding:10px}
 .ask textarea{font-size:14px}
+/* moving hourglass (Learn...Wow! waiting indicator) */
+.hg{display:inline-block;width:34px;height:48px;position:relative;animation:hgflip 2.4s ease-in-out infinite;flex:none}
+.hg:before,.hg:after{content:"";position:absolute;left:0;width:34px;height:22px;border:3px solid var(--ink);box-sizing:border-box}
+.hg:before{top:0;border-radius:4px 4px 50% 50%/4px 4px 100% 100%;background:linear-gradient(#e9a23b,#e9a23b) center bottom/100% 0 no-repeat;animation:hgdrain 2.4s linear infinite}
+.hg:after{bottom:0;border-radius:50% 50% 4px 4px/100% 100% 4px 4px;background:linear-gradient(#e9a23b,#e9a23b) center bottom/100% 0 no-repeat;animation:hgfill 2.4s linear infinite}
+.loading.small .hg{transform:scale(.75);animation-name:hgflipsm}
+.hg-sm{transform:scale(.5);margin:-12px -8px;animation-name:hgflipxs}
+@keyframes hgdrain{0%{background-size:100% 70%}80%,100%{background-size:100% 0}}
+@keyframes hgfill{0%{background-size:100% 0}80%,100%{background-size:100% 70%}}
+@keyframes hgflip{0%,80%{transform:rotate(0)}100%{transform:rotate(180deg)}}
+@keyframes hgflipsm{0%,80%{transform:scale(.75) rotate(0)}100%{transform:scale(.75) rotate(180deg)}}
+@keyframes hgflipxs{0%,80%{transform:scale(.5) rotate(0)}100%{transform:scale(.5) rotate(180deg)}}
+.hg-sm{vertical-align:middle}
 .spin{display:inline-block;width:14px;height:14px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;animation:sp 1s linear infinite;vertical-align:middle}
 .msg .spin{border-color:var(--ink);border-top-color:transparent}
 @keyframes sp{to{transform:rotate(360deg)}}
@@ -390,20 +403,22 @@ body.st3 #guideBar{padding:8px 12px}body.st3 #guideBar #gbText{font-size:15px;ma
           <div class="psStep">
             <h4><span class="n">1</span> Upload a photo</h4>
             <label class="btn" data-explain="psUpload">Upload a photo<input type="file" accept="image/*" id="psUpload" hidden></label>
-            <div class="note">Your photo is sent to Mr. Paul only when you tap <b>Write my styling prompt</b> or <b>Write my change prompt</b>, so he can describe it. It is not saved. It goes to ChatGPT or Gemini only if you upload it there yourself.</div>
+            <div class="note">Your photo is sent only when you tap a button. <b>Paint it for me</b> and <b>Change it for me</b> send it to Google's Gemini picture AI through The Art Studio, so it can repaint it. <b>Write a prompt</b> sends it to Mr. Paul so he can describe it. It is never saved.<br><b>Kids:</b> ask a parent first. <b>Photos of other people:</b> ask them before you repaint their picture.</div>
           </div>
           <div class="psStep">
             <h4><span class="n">2</span> Pick a painting style</h4>
             <select id="psStyle" data-explain="psStyle"></select>
             <p class="ex">Or type your own style. Example: Japanese woodblock</p>
             <input type="text" id="psCustom" maxlength="60">
-            <button class="primary" id="psStylizeBtn" data-explain="psStylize">Write my styling prompt</button>
+            <button class="primary" id="psPaintBtn" data-explain="psPaint">✨ Paint it for me</button>
+            <button class="secondary" id="psStylizeBtn" data-explain="psStylize">Or write a prompt for ChatGPT or Gemini</button>
           </div>
           <div class="psStep hide" id="psChangeStep">
             <h4><span class="n">3</span> Ask AI to change it <span class="note" style="text-transform:none;letter-spacing:0">(optional, repeat anytime)</span></h4>
             <p class="ex">Example: add a small dog by the path, or make the sun come out</p>
             <input type="text" id="psChange" maxlength="200">
-            <button class="primary" id="psEditBtn" data-explain="psEdit">Write my change prompt</button>
+            <button class="primary" id="psChangeBtn" data-explain="psChangeAi">✨ Change it for me</button>
+            <button class="secondary" id="psEditBtn" data-explain="psEdit">Or write a prompt for ChatGPT or Gemini</button>
           </div>
           <div class="psStep hide" id="psSteps">
             <h4 id="psStepsTitle">Your prompt is ready</h4>
@@ -948,7 +963,7 @@ function hasPaint(){return true}
 
 /* ---------- coach ---------- */
 function say(html,me){const m=document.createElement('div');m.className='msg'+(me?' me':'');m.innerHTML=html;$('#msgs').appendChild(m);$('#msgs').scrollTop=1e9;return m}
-function thinking(t){return say(`<span class="spin"></span> ${esc(t||'Mr. Paul is thinking…')}`)}
+function thinking(t){return say(`<span class="hg hg-sm" aria-hidden="true"></span> ${esc(t||'Mr. Paul is thinking…')}`)}
 async function api(mode,payload){const r=await fetch('/api/coach',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({mode},payload))});
   let j={};try{j=await r.json()}catch(e){}if(!r.ok||j.error)throw new Error(j.error||'Mr. Paul is busy right now. Please try again in a moment.');return j}
 function paintingJpeg(max){const c=compositeCanvas(false),k=Math.min(1,(max||900)/Math.max(c.width,c.height));const o=mk(c.width*k,c.height*k);o.getContext('2d').drawImage(c,0,0,o.width,o.height);
@@ -961,7 +976,7 @@ function compositeCanvas(withGuide){const c=mk(W,H),x=c.getContext('2d');drawMin
 
 /* ---------- step 1: vision ---------- */
 $('#visionBtn').onclick=async()=>{const v=$('#visionText').value.trim();if(v.length<3){say('Tell me a little about what you want to paint first.');return}
-  S.vision=v;const btn=$('#visionBtn');btn.disabled=true;const out=$('#visionOut');out.innerHTML='<p><span class="spin" style="border-color:var(--ink);border-top-color:transparent"></span> Mr. Paul is sketching ideas…</p>';
+  S.vision=v;const btn=$('#visionBtn');btn.disabled=true;const out=$('#visionOut');out.innerHTML='<p><span class="hg hg-sm" aria-hidden="true"></span> Mr. Paul is sketching ideas…</p>';
   try{const j=await api('vision',{vision:v});let h=`<div class="idea"><b>Mr. Paul says:</b> ${esc(j.summary)}</div>`;
     S.visionStyles=(j.styles||[]).filter(x=>x&&x.name).slice(0,3);
     if(j.composition)h+=`<div class="idea"><b>Where things go:</b> ${esc(j.composition)}</div>`;
@@ -1439,8 +1454,10 @@ const PS={versions:[],cur:-1,mode:'stylize',style:''};
 Object.assign(EXPLAIN,{
  psUpload:"<b>Upload a photo</b> picks the picture you want to turn into a painting: a pet, a place, a family photo. Mr. Paul sees it only when you ask him to write a prompt, and it goes to ChatGPT or Gemini only if you upload it there yourself.",
  psStyle:"<b>Pick a painting style</b> chooses how your photo will be repainted, from Renaissance to Pop Art. Or type your own style in the box below.",
- psStylize:"<b>Write my styling prompt</b> has Mr. Paul look at your photo and write detailed instructions for ChatGPT or Gemini to repaint it in your style, keeping the same subject and layout.",
- psEdit:"<b>Write my change prompt</b> has Mr. Paul write instructions to change just one thing, like adding a small dog or making the sun come out, while keeping everything else and the painting style the same.",
+ psPaint:"<b>Paint it for me</b> sends your photo to Google's Gemini picture AI, which repaints it in your style right here, keeping the same subject and layout. It takes about 30 seconds and shows up as a new version on the left.",
+ psChangeAi:"<b>Change it for me</b> asks Gemini to change just one thing in the version on the left, like adding a small dog, while keeping everything else and the painting style the same. It shows up as a new version.",
+ psStylize:"<b>Or write a prompt</b> has Mr. Paul look at your photo and write detailed instructions for ChatGPT or Gemini to repaint it in your style, keeping the same subject and layout.",
+ psEdit:"<b>Or write a prompt</b> has Mr. Paul write instructions to change just one thing, like adding a small dog or making the sun come out, while keeping everything else and the painting style the same.",
  psDl:"<b>Download picture for AI</b> saves the picture you're working on, so you can upload it to ChatGPT or Gemini with the prompt.",
  psCopy:"<b>Copy prompt</b> copies Mr. Paul's instructions so you can paste them into ChatGPT or Gemini.",
  psResult:"<b>Upload the new picture</b> brings the painting from ChatGPT or Gemini back here. It's saved as a new version, and you can always click an earlier version below the picture.",
@@ -1458,7 +1475,7 @@ function psJpeg(c,max){const k=Math.min(1,(max||1000)/Math.max(c.width,c.height)
 async function psLoad(file){const img=await loadImageFile(file);const k=Math.min(1,1600/Math.max(img.width,img.height));const c=mk(img.width*k,img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c}
 $('#psUpload').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   try{const c=await psLoad(f);PS.versions=[];psAdd(c,'Original photo',false);$('#psSteps').classList.add('hide');
-    say('Photo loaded. Now pick a painting style and tap <b>Write my styling prompt</b>.')}catch(err){say(esc(err.message))}};
+    say('Photo loaded. Now pick a painting style and tap <b>✨ Paint it for me</b>.')}catch(err){say(esc(err.message))}};
 function psStyleName(){return $('#psCustom').value.trim()||$('#psStyle').value}
 function psShowSteps(title,prompt){$('#psStepsTitle').textContent=title;$('#psPrompt').value=prompt;$('#psSteps').classList.remove('hide');$('#psSteps').scrollIntoView({behavior:'smooth',block:'nearest'})}
 $('#psStylizeBtn').onclick=async()=>{const v=psCur();if(!v){say('Upload a photo first.');return}const st=psStyleName();if(!st){say('Pick a painting style first, or type your own.');return}
@@ -1471,6 +1488,27 @@ $('#psEditBtn').onclick=async()=>{const v=psCur();if(!v){say('Upload a photo fir
   const btn=$('#psEditBtn');btn.disabled=true;const t=thinking('Mr. Paul is writing your change prompt…');
   try{const j=await api('edit',{image:psJpeg(v.canvas),change:ch,style:PS.style||psStyleName()});t.remove();if(!j.prompt){say(esc(j.note||'Mr. Paul could not write that change. Try describing it differently.'));return}
     PS.mode='edit';psShowSteps('Change: '+ch,j.prompt);say('Your change prompt is ready. Use the same 5 steps with the picture shown on the left.')}
+  catch(e){t.remove();say(esc(e.message))}finally{btn.disabled=false}};
+
+/* ---------- ✨ Paint it for me / Change it for me (Gemini, right on the page; nothing is saved) ---------- */
+async function psGemini(payload){
+  const r=await fetch('/api/paint',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  let j={};try{j=await r.json()}catch(e){}
+  if(!r.ok||!j.data)throw new Error(j.error||j.message||'The painting couldn\'t be made this time. Please try again.');
+  return j;
+}
+function psFromData(j){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>{const k=Math.min(1,1600/Math.max(i.width,i.height));const c=mk(i.width*k,i.height*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);res(c)};i.onerror=()=>rej(new Error('The painting came back damaged. Please try again.'));i.src='data:'+j.type+';base64,'+j.data})}
+$('#psPaintBtn').onclick=async()=>{const v=psCur();if(!v){say('Upload a photo first.');return}const st=psStyleName();if(!st){say('Pick a painting style first, or type your own.');return}
+  const btn=$('#psPaintBtn');btn.disabled=true;const t=thinking('Mr. Paul is painting your photo in '+st+'… about 30 seconds');
+  try{const j=await psGemini({image:{type:'image/jpeg',data:psJpeg(v.canvas,1200)},style:st});const c=await psFromData(j);t.remove();
+    PS.style=st;$('#psSteps').classList.add('hide');psAdd(c,st+' '+(PS.versions.filter(x=>x.ai).length+1),true);
+    say('Here it is, painted in <b>'+esc(st)+'</b>! It\'s saved as a new version on the left. Want to change something? Use <b>✨ Change it for me</b>. Happy with it? Pick <b>Paint over it</b>, <b>Paint on it</b> or <b>Finish &amp; download</b>.')}
+  catch(e){t.remove();say(esc(e.message))}finally{btn.disabled=false}};
+$('#psChangeBtn').onclick=async()=>{const v=psCur();if(!v){say('Upload a photo first.');return}const ch=$('#psChange').value.trim();if(ch.length<3){say('Type what you want to change, like "add a small dog by the path."');return}
+  const btn=$('#psChangeBtn');btn.disabled=true;const t=thinking('Mr. Paul is making your change… about 30 seconds');
+  try{const j=await psGemini({image:{type:'image/jpeg',data:psJpeg(v.canvas,1200)},style:PS.style||psStyleName(),change:ch});const c=await psFromData(j);t.remove();
+    $('#psSteps').classList.add('hide');$('#psChange').value='';psAdd(c,'Change '+(PS.versions.filter(x=>x.ai).length+1),true);
+    say('Done! Your change is saved as a new version. Tap any version on the left to go back to it.')}
   catch(e){t.remove();say(esc(e.message))}finally{btn.disabled=false}};
 $('#psDl').onclick=()=>{const v=psCur();if(!v)return;saveBlob(v.canvas,'image/jpeg',.92,'photo-styling-'+slug(v.label)+'_'+stamp()+'.jpg');say('Picture saved. Next, tap <b>Copy prompt</b>.')};
 $('#psCopy').onclick=async()=>{const ta=$('#psPrompt');try{await navigator.clipboard.writeText(ta.value)}catch(e){ta.select();document.execCommand('copy')}say('Prompt copied. Open ChatGPT or Gemini, upload the picture, and paste the prompt.')};
@@ -1636,7 +1674,7 @@ say("Hi, it's Mr. Paul. Welcome to The Art Studio. Tell me what you want to pain
     const subject=(S.plan&&S.plan.subject)||$('#outlineText').value.trim()||S.vision||'';
     if(!subject&&!S.vision){grid.innerHTML='<div class="wait">Tell Mr. Paul what you want to paint first, in step 1 (Your Vision), or type a subject under <b>Trace a picture</b>.</div>';return}
     const st=S.style?styleData(S.style):null;const palette=(S.visionPalette&&S.visionPalette.length?S.visionPalette:(st&&st.palette)||[]).slice(0,8);
-    grid.innerHTML='<div class="wait" id="sampleWait"><span class="spin" style="border-color:var(--ink);border-top-color:transparent"></span> Mr. Paul is drawing 3 practice samples. They will pop in one at a time…</div>';
+    grid.innerHTML='<div class="wait" id="sampleWait"><span class="hg hg-sm" aria-hidden="true"></span> Mr. Paul is drawing 3 practice samples. They will pop in one at a time…</div>';
     let shown=0,done=0;
     const addOne=r=>{const w=$('#sampleWait');const svg=sampleSVG(r.shapes);const b=document.createElement('button');b.type='button';
       b.innerHTML='<img alt="" src="data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)+'">'+esc(r.label||'Practice sample');
