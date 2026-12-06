@@ -178,18 +178,25 @@ b{color:inherit}
 .studio{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(320px,1fr);gap:14px;align-items:start}
 .easel{position:sticky;top:8px}
 .frameBox{background:#3a2d22;border-radius:12px;padding:12px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
-.frameBox canvas{display:block;width:100%;height:auto;border-radius:3px;background:#f4efe4;touch-action:none}
+.frameBox canvas{display:block;width:auto;max-width:100%;height:auto;max-height:50vh;margin:0 auto;border-radius:3px;background:#f4efe4;touch-action:none}
+.xcap{background:#fff8ea;border:1px solid #e9d8b5;border-top:0;border-radius:0 0 12px 12px;margin:-6px 4px 0;padding:10px 14px;font-size:15px;line-height:1.45}
+.xcap:empty{display:none}
+.xcap ol{margin:4px 0 0 20px;padding:0}
+.xrow{display:flex;gap:8px;align-items:center;margin-bottom:4px}
+.xrow .xchips button{min-height:34px;padding:4px 10px}
+.xrow .lbl{flex:none;width:86px;white-space:nowrap;font-size:13px;font-weight:700;color:var(--ink)}
+.xrow .xchips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.xrow .xchips button{flex:none;white-space:nowrap}
 .waitBox{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:280px;color:#f3ead8;text-align:center;padding:20px;font-size:16px}
 .vlabel{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 0;font-size:14.5px}
 .vlabel .pill{background:var(--ink);color:#fff;border-radius:999px;padding:2px 10px;font-weight:700;font-size:13px}
-.explore{margin-top:10px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.explore{margin-bottom:8px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.explore:empty{display:none}
 .explore h4{margin:0 0 6px;color:var(--ink);font-size:15px}
 .xchips{display:flex;gap:6px;flex-wrap:wrap}
 .xchips button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 11px;cursor:pointer;font-size:14px;display:inline-flex;gap:6px;align-items:center;min-height:36px}
 .xchips button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 .sw{display:inline-block;width:18px;height:18px;border-radius:50%;border:1px solid rgba(0,0,0,.2);flex:none}
-.xinfo{margin-top:8px;font-size:15px;background:var(--cream);border-radius:10px;padding:8px 10px}
-.xinfo:empty{display:none}
 .bd h3{margin-top:16px}
 .bd h3:first-child{margin-top:0}
 .bd ol,.bd ul{margin:4px 0 8px 20px;padding:0}
@@ -208,6 +215,11 @@ b{color:inherit}
 .adjGrid button .paid{color:var(--accent);font-size:11.5px;font-weight:700}
 .subOpts{margin-top:8px;background:var(--cream);border-radius:10px;padding:10px 12px}
 .subOpts:empty{display:none}
+.nextBar{margin-top:10px;background:var(--ink);color:#fff;border-radius:12px;padding:12px 14px}
+.nextBar .t{font-size:16px;font-weight:700}
+.nextBar .d{font-size:14px;opacity:.9;margin:4px 0 8px}
+.nextBar .row button{margin:0}
+.nextBar button.secondary{background:transparent;color:#fff;border-color:rgba(255,255,255,.6)}
 .lessonCard{border-left:5px solid var(--ok);background:#f3f8f1}
 .styleChecks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin:8px 0}
 .styleChecks label{display:flex;gap:6px;align-items:center;font-size:14px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:5px 8px;cursor:pointer}
@@ -269,7 +281,7 @@ b{color:inherit}
 .hg-sm{vertical-align:middle}
 footer{font-size:12.5px;color:var(--muted);padding:12px 18px 70px;border-top:1px solid var(--line);text-align:center}
 @media (max-width:980px){
-  .studio,.fin{grid-template-columns:1fr}
+  .studio,.fin{grid-template-columns:minmax(0,1fr)}
   .easel{position:static}
   #lesson .cols{grid-template-columns:1fr}
 }
@@ -374,12 +386,14 @@ footer{font-size:12.5px;color:var(--muted);padding:12px 18px 70px;border-top:1px
   <section class="panel" id="p3">
     <div class="studio">
       <div class="easel">
+        <div class="explore" id="explore"></div>
         <div class="frameBox" id="frameBox"><canvas id="view" width="1200" height="900"></canvas></div>
+        <div class="xcap" id="xcap" aria-live="polite"></div>
         <div class="vlabel" id="vlabel"></div>
         <div class="row hide" id="cmpRow" style="margin-top:6px;font-size:14px">
           <span id="cmpL">Before</span><input type="range" id="cmp" min="0" max="100" value="50" style="flex:1"><span>After</span>
         </div>
-        <div class="explore" id="explore"></div>
+        <div class="nextBar" id="nextBar"></div>
       </div>
       <div>
         <div class="card bd" id="breakdown"><div class="loading"><span class="hg hg-sm"></span> Mr. Paul is getting his brushes ready…</div></div>
@@ -395,14 +409,14 @@ footer{font-size:12.5px;color:var(--muted);padding:12px 18px 70px;border-top:1px
       <div class="askRow"><textarea id="ask3" rows="2" aria-label="Ask Mr. Paul"></textarea><button class="primary" id="ask3Btn" type="button">Ask</button></div>
       <div id="ask3Out"></div>
     </div>
-    <div class="row" style="justify-content:flex-end"><button class="primary" type="button" id="toVersions">I'm happy, show my versions →</button></div>
+    <div class="row" style="justify-content:flex-end"><button class="secondary" type="button" id="toVersions">Compare all my versions</button><button class="primary" type="button" id="useBottom">✔ Use this version → Finishing Room</button></div>
   </section>
 
   <!-- STEP 4: YOUR VERSIONS -->
   <section class="panel" id="p4">
     <div class="card">
       <h2>Your versions</h2>
-      <p>Here is every version you made, numbered. Tap the one you like best, then send it to the Finishing Room.</p>
+      <p>Here is every version you made, numbered. <b>Tap the one you like best</b>, then send it to the <b>Finishing Room</b>, where you adjust brightness and color, sign it, frame it and get Mr. Paul's critique.</p>
       <div class="vgrid" id="vgrid"></div>
       <div class="row" style="margin-top:10px">
         <button class="primary" id="toFinish" type="button" disabled>Send to the Finishing Room →</button>
@@ -698,7 +712,14 @@ function ensureView(){if(!$('#view'))$('#frameBox').innerHTML='<canvas id="view"
 function renderStudio(){if(!S.versions.length){go(S.idea?2:1);return}
   ensureView();analyze();drawView();renderVLabel();renderExplore();renderChanges();renderAdjust();renderOtherStyles();
   if(!S.bd)loadBreakdown();else renderBreakdown();refreshHome()}
-function renderVLabel(){const v=S.versions[S.cur];
+function renderNextBar(){const n=S.cur+1,v=S.versions[S.cur];
+  $('#nextBar').innerHTML=`<div class="t">Happy with version ${n}${S.versions.length>1?' ('+esc(v.label)+')':''}?</div>
+   <div class="d">Take this painting to the <b>Finishing Room</b>, where you adjust brightness and color, sign it, frame it and get Mr. Paul's critique. Then you download it.</div>
+   <div class="row"><button class="primary" type="button" id="useThis">✔ Use version ${n} → Finishing Room</button>${S.versions.length>1?'<button class="secondary" type="button" id="seeAll">Compare all my versions first</button>':''}</div>`;
+  $('#useThis').onclick=()=>sendToFinishing(S.cur);if($('#seeAll'))$('#seeAll').onclick=()=>go(4)}
+function sendToFinishing(i){S.finIdx=i;const v=S.versions[i];if(v&&v.style)S.style=v.style;S.fin=freshFin();S.critique=null;S.summary=null;syncSteps();go(5);
+  say(`Version ${i+1} is in the Finishing Room. Every option shows what it means and what it does. When you're done, tap <b>Go to Download</b>.`)}
+function renderVLabel(){renderNextBar();const v=S.versions[S.cur];if(!S.hl)$('#xcap').innerHTML='';
   $('#vlabel').innerHTML=`<span class="pill">Version ${S.cur+1} of ${S.versions.length}</span><span>${esc(v.label)}</span>${S.style?`<span class="note">· ${esc(S.style)}</span>`:''}`+
    (S.versions.length>1?`<span style="margin-left:auto" class="row">${S.versions.map((x,i)=>`<button type="button" class="secondary" data-v="${i}" style="margin:0;padding:3px 9px;font-size:13px${i===S.cur?';background:var(--ink);color:#fff':''}">${i+1}</button>`).join('')}</span>`:'');
   $$('#vlabel [data-v]').forEach(b=>b.onclick=()=>viewVersion(+b.dataset.v));
@@ -738,19 +759,21 @@ function drawView(){const v=ensureView(),c=curC();if(!c||!S.work)return;const {W
       const bx=p.x*W+r*.72,by=p.y*H-r*.72,br=Math.max(14,W/70);x.fillStyle='#c8553d';x.beginPath();x.arc(bx,by,br,0,Math.PI*2);x.fill();x.fillStyle='#fff';x.font=`bold ${Math.round(br*1.15)}px sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(String(i+1),bx,by)});x.restore()}}
 function renderExplore(){const bd=S.bd&&S.bdFor===S.cur?S.bd:null;const box=$('#explore');
   const cn=i=>(bd&&bd.colors&&bd.colors[i]&&bd.colors[i].name)||'Color '+(i+1);
-  box.innerHTML=`<h4>Explore the painting</h4><div class="note" style="margin-bottom:6px">Tap a color, a brush or a detail and the painting shows you where it is.</div>
-   <div class="xchips" style="margin-bottom:6px">${S.palette.map((p,i)=>`<button type="button" data-c="${i}" class="${S.hl&&S.hl.type==='color'&&S.hl.i===i?'on':''}"><span class="sw" style="background:${p.hex}"></span>${esc(cn(i))}</button>`).join('')}</div>
-   ${bd&&bd.brushes&&bd.brushes.length?`<div class="xchips" style="margin-bottom:6px">${bd.brushes.map((b,i)=>`<button type="button" data-b="${i}" class="${S.hl&&S.hl.type==='brush'&&S.hl.i===i?'on':''}">🖌️ ${esc(b.name)}</button>`).join('')}</div>`:''}
-   ${bd&&bd.notice&&bd.notice.length?`<div class="xchips">${bd.notice.map((n,i)=>`<button type="button" data-n="${i}" class="${S.hl&&S.hl.type==='notice'&&S.hl.i===i?'on':''}">👀 Detail ${i+1}</button>`).join('')}</div>`:''}
-   <div class="xinfo" id="xinfo"></div>${S.hl?'<button type="button" class="linkBtn" id="xClear" style="margin-top:6px">Show the whole painting again</button>':''}`;
+  box.innerHTML=`<h4>Explore the painting</h4><div class="note" style="margin-bottom:6px">Tap a color, a brush or a detail. The painting shows where it is, and the explanation appears right under it. Swipe a row sideways for more.</div>
+   <div class="xrow"><span class="lbl">🎨 Colors</span><div class="xchips">${S.palette.map((p,i)=>`<button type="button" data-c="${i}" class="${S.hl&&S.hl.type==='color'&&S.hl.i===i?'on':''}"><span class="sw" style="background:${p.hex}"></span>${esc(cn(i))}</button>`).join('')}</div></div>
+   ${bd&&bd.brushes&&bd.brushes.length?`<div class="xrow"><span class="lbl">🖌️ Brushes</span><div class="xchips">${bd.brushes.map((b,i)=>`<button type="button" data-b="${i}" class="${S.hl&&S.hl.type==='brush'&&S.hl.i===i?'on':''}">${esc(b.name)}</button>`).join('')}</div></div>`:''}
+   ${bd&&bd.notice&&bd.notice.length?`<div class="xrow"><span class="lbl">👀 Details</span><div class="xchips">${bd.notice.map((n,i)=>`<button type="button" data-n="${i}" class="${S.hl&&S.hl.type==='notice'&&S.hl.i===i?'on':''}">Detail ${i+1}</button>`).join('')}</div></div>`:''}`;
   box.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const i=+b.dataset.c;S.hl=S.hl&&S.hl.type==='color'&&S.hl.i===i?null:{type:'color',i};S.cmp=false;drawView();renderExplore()});
   box.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{const i=+b.dataset.b;S.hl=S.hl&&S.hl.type==='brush'&&S.hl.i===i?null:{type:'brush',i,spots:bd.brushes[i].spots};S.cmp=false;drawView();renderExplore()});
   box.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{const i=+b.dataset.n;S.hl=S.hl&&S.hl.type==='notice'&&S.hl.i===i?null:{type:'notice',i,spots:[bd.notice[i]]};S.cmp=false;drawView();renderExplore()});
-  if($('#xClear'))$('#xClear').onclick=()=>{S.hl=null;drawView();renderExplore()};
-  const info=$('#xinfo');if(!S.hl){info.innerHTML='';return}
-  if(S.hl.type==='color'){const p=S.palette[S.hl.i],e=bd&&bd.colors&&bd.colors[S.hl.i];info.innerHTML=`<span class="sw" style="background:${p.hex};vertical-align:middle"></span> <b>${esc(cn(S.hl.i))}</b> covers about ${Math.max(1,Math.round(p.share*100))}% of the painting. ${e?fmt(e.why):''}<div class="note">The glowing areas are measured exactly from the painting's colors.</div>`}
-  else if(S.hl.type==='brush'){const b=bd.brushes[S.hl.i];info.innerHTML=`<b>🖌️ ${esc(b.name)}</b>: ${fmt(b.how)}<ol style="margin:4px 0 0 20px;padding:0">${b.spots.map(s=>`<li>${esc(s.note||'')}</li>`).join('')}</ol><div class="note">Circled spots are Mr. Paul's best estimate.</div>`}
-  else{const n=bd.notice[S.hl.i];info.innerHTML=`<b>👀 Detail ${S.hl.i+1}:</b> ${fmt(n.text)}<div class="note">The circle is Mr. Paul's best estimate.</div>`}}
+  const info=$('#xcap');if(!S.hl){info.innerHTML='';return}
+  const clr='<div style="margin-top:4px"><button type="button" class="linkBtn" id="xClear">✕ Show the whole painting again</button></div>';
+  if(S.hl.type==='color'){const p=S.palette[S.hl.i],e=bd&&bd.colors&&bd.colors[S.hl.i];info.innerHTML=`<span class="sw" style="background:${p.hex};vertical-align:middle"></span> <b>${esc(cn(S.hl.i))}</b> covers about ${Math.max(1,Math.round(p.share*100))}% of the painting. ${e?fmt(e.why):''}<div class="note">The glowing areas are measured exactly from the painting's colors.</div>`+clr}
+  else if(S.hl.type==='brush'){const b=bd.brushes[S.hl.i];info.innerHTML=`<b>🖌️ ${esc(b.name)}</b>: ${fmt(b.how)}<ol style="margin:4px 0 0 20px;padding:0">${b.spots.map(s=>`<li>${esc(s.note||'')}</li>`).join('')}</ol><div class="note">Circled spots are Mr. Paul's best estimate.</div>`+clr}
+  else{const n=bd.notice[S.hl.i];info.innerHTML=`<b>👀 Detail ${S.hl.i+1}:</b> ${fmt(n.text)}<div class="note">The circle is Mr. Paul's best estimate.</div>`+clr}
+  $('#xClear').onclick=()=>{S.hl=null;drawView();renderExplore()};
+  keepInView()}
+function keepInView(){const e=$('#explore').getBoundingClientRect(),c=$('#xcap').getBoundingClientRect();if(e.top<0||c.bottom>window.innerHeight)$('#explore').scrollIntoView({behavior:'smooth',block:'start'})}
 
 /* --- the breakdown --- */
 async function loadBreakdown(force){const idx=S.cur,c=curC();if(!c)return;S.bd=null;$('#breakdown').innerHTML=wait('Mr. Paul is studying the painting so he can explain it…');renderExplore();
@@ -772,7 +795,7 @@ function renderBreakdown(){const b=S.bd;if(!b)return;const box=$('#breakdown');
    ${b.terms&&b.terms.length?`<h3>Art words</h3><dl class="terms">${b.terms.map(t=>`<dt>${esc(t.term)}</dt><dd>${fmt(t.def)}</dd>`).join('')}</dl>`:''}`;
   $('#readBd').onclick=()=>readAloud(bdText());if($('#bdNow'))$('#bdNow').onclick=()=>loadBreakdown(true);
   box.querySelectorAll('[data-qa]').forEach(x=>x.onclick=()=>{$('#qa'+x.dataset.qa).classList.remove('hide');x.remove()});
-  box.querySelectorAll('[data-n],[data-c],[data-b]').forEach(x=>x.onclick=()=>{if(S.bdFor!==S.cur&&x.dataset.c==null){say('Those spots belong to version '+(S.bdFor+1)+'. Tap <b>Explain version '+(S.cur+1)+'</b> first.');return}const k=x.dataset.n!=null?'n':x.dataset.c!=null?'c':'b';const sel=$(`#explore [data-${k}="${x.dataset[k]}"]`);if(sel){sel.click();$('#frameBox').scrollIntoView({behavior:'smooth',block:'center'})}})}
+  box.querySelectorAll('[data-n],[data-c],[data-b]').forEach(x=>x.onclick=()=>{if(S.bdFor!==S.cur&&x.dataset.c==null){say('Those spots belong to version '+(S.bdFor+1)+'. Tap <b>Explain version '+(S.cur+1)+'</b> first.');return}const k=x.dataset.n!=null?'n':x.dataset.c!=null?'c':'b';const sel=$(`#explore [data-${k}="${x.dataset[k]}"]`);if(sel){sel.click();$('#explore').scrollIntoView({behavior:'smooth',block:'start'})}})}
 
 /* --- try at home callout --- */
 let homeOpen=false;
@@ -794,7 +817,7 @@ function renderChanges(){const box=$('#changesCard'),bd=S.bd&&S.bdFor===S.cur?S.
    <div class="askRow"><textarea id="ownChange" rows="2" maxlength="200" aria-label="Your own change"></textarea><button class="primary" type="button" id="ownChangeBtn">Make this change</button></div>`;
   box.querySelectorAll('[data-ci]').forEach(b=>b.onclick=()=>doChange(plain(ideas[+b.dataset.ci].label),ideas[+b.dataset.ci].label));
   $('#ownChangeBtn').onclick=()=>{const t=$('#ownChange').value.trim();if(t.length<3){say('Type the change you want first.');return}doChange(t,t)}}
-function needRoom(){if(left()<=0){say(`You have used all ${MAX_CHANGES} changes. Tap <b>I'm happy, show my versions</b> to pick your favorite.`);go(4);return false}return true}
+function needRoom(){if(left()<=0){say(`You have used all ${MAX_CHANGES} changes. Pick your favorite in <b>Compare all my versions</b>, or tap <b>Use this version → Finishing Room</b> under the painting.`);go(4);return false}return true}
 function addVersion(c,label,lessonHTML){S.versions.push({c,label,lesson:lessonHTML||'',style:S.style});S.cur=S.versions.length-1;S.hl=null;S.cmp=false;syncSteps();
   if(lessonHTML){const lc=$('#lessonCard');lc.classList.remove('hide');lc.innerHTML=`<h2>Mr. Paul's lesson: ${esc(label)}</h2>${lessonHTML}`}
   renderStudio();$('#cmp').value=50;S.cmp=S.cur>0;drawView();
@@ -891,7 +914,7 @@ async function otherStyles(){const picked=[...$$('#otherStyles input:checked')].
       f.querySelector('[data-view]').onclick=()=>{viewVersion(vi);$('#frameBox').scrollIntoView({behavior:'smooth'})}}
     catch(e){f.innerHTML=`<div class="note" style="padding:10px">${esc(short(n))}: ${esc(e.message)}</div>`}}));
   S.busy=0;renderVLabel();renderChanges();$$('#adjustCard .counter,#otherStyles .counter').forEach(x=>x.outerHTML=counterHTML());
-  if(left()<=0)say(`That used all ${MAX_CHANGES} changes. Tap <b>I'm happy, show my versions</b> to pick your favorite.`);else say(`Done. Changes left: ${left()}. Tap any style to view it as a version.`)}
+  if(left()<=0)say(`That used all ${MAX_CHANGES} changes. Pick your favorite in <b>Compare all my versions</b>, or tap <b>Use this version → Finishing Room</b> under the painting.`);else say(`Done. Changes left: ${left()}. Tap any style to view it as a version.`)}
 
 /* --- ask --- */
 function askBox(ta,btn,out,ctxFn){$(btn).onclick=async()=>{const q=$(ta).value.trim();if(!q)return;const o=$(out);o.insertAdjacentHTML('afterbegin',`<div class="answer" id="pend"><b>You:</b> ${esc(q)}<br>${wait('Mr. Paul is thinking…')}</div>`);$(ta).value='';
@@ -900,7 +923,7 @@ function askBox(ta,btn,out,ctxFn){$(btn).onclick=async()=>{const q=$(ta).value.t
   $(ta).addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$(btn).click()}})}
 askBox('#ask3','#ask3Btn','#ask3Out',()=>S.bd?plain(S.bd.description+' '+S.bd.styleRecap):'');
 askBox('#ask6','#ask6Btn','#ask6Out',()=>S.summary?plain(S.summary.painting+' '+S.summary.finishing):'');
-$('#toVersions').onclick=()=>go(4);
+$('#toVersions').onclick=()=>go(4);$('#useBottom').onclick=()=>sendToFinishing(S.cur);
 
 /* ================= image tricks (free, in code) ================= */
 function adjustPx(src,o){const c=mk(src.width,src.height),x=ctx(c);x.drawImage(src,0,0);const im=x.getImageData(0,0,c.width,c.height),d=im.data;
@@ -936,7 +959,7 @@ function renderVersions(){const g=$('#vgrid');if(S.finIdx==null)S.finIdx=S.versi
   g.querySelectorAll('.vcard').forEach(b=>b.onclick=()=>{S.finIdx=+b.dataset.i;$$('#vgrid .vcard').forEach(x=>x.classList.toggle('on',x===b));$('#toFinish').textContent=`Send #${S.finIdx+1} to the Finishing Room →`});
   $('#toFinish').disabled=false;$('#toFinish').textContent=`Send #${S.finIdx+1} to the Finishing Room →`;
   say(left()>0?`You still have ${left()} change${left()===1?'':'s'} left if you want to go back. Otherwise pick your favorite.`:'Pick your favorite and send it to the Finishing Room.')}
-$('#toFinish').onclick=()=>{const v=S.versions[S.finIdx];if(v&&v.style)S.style=v.style;S.fin=freshFin();S.critique=null;S.summary=null;syncSteps();go(5)};
+$('#toFinish').onclick=()=>sendToFinishing(S.finIdx);
 
 /* ================= step 5: finishing room ================= */
 const FIN=[
