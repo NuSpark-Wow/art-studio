@@ -37,7 +37,7 @@ module.exports = async (req, res) => {
     ? `Paint an original ${style || "painterly"} painting of: ${idea}.${extras.length ? " Also include: " + extras.join("; ") + "." : ""} Make it look truly painted in the ${style || "chosen"} style, with that style's typical colors, brushwork or marks, materials and surface. Use a wide landscape (4:3) composition with one clear main subject, a believable background, and good light and shadow. ${rules}`
     : change
     ? `This picture is a painting${style ? " in the style of " + style : ""}. Make this one change: ${change}. Keep everything else the same, including the subject, the layout and the painting style. ${rules}`
-    : `Repaint this picture as a ${style} painting. Keep the same subject, layout and composition, so it is clearly the same scene, but make it look truly painted in the ${style} style, with that style's colors, brushwork and materials. ${rules}`;
+    : `Completely repaint this picture in a different art style: ${style}. Keep the same subject and the same basic layout, so it is clearly the same scene, but throw away the old painting technique entirely: do NOT keep its brushwork, color palette, lighting treatment or surface. The result must look unmistakably like ${style} at first glance, and clearly different from the original. ${look(style)} ${rules}`;
   const parts = image ? [{ text }, { inline_data: { mime_type: image.type, data: image.data } }] : [{ text }];
   const gen = { responseModalities: ["TEXT", "IMAGE"] };
   if (!image) gen.imageConfig = { aspectRatio: "4:3" };
@@ -58,6 +58,27 @@ module.exports = async (req, res) => {
     return json(res, 502, { error: "The painting couldn't be made this time. Please try again." });
   }
 };
+
+// What each style must look like, so a restyle really changes the painting
+const LOOKS = {
+  "renaissance": "Smooth, invisible brushwork, soft sfumato blending, calm balanced composition, rich earthy colors and glowing natural light, like an oil painting from 1500s Italy.",
+  "baroque": "Dramatic chiaroscuro: deep dark shadows and a strong spotlight, rich golds and deep reds, theatrical movement and emotion.",
+  "romanticism": "Sweeping, emotional scene with dramatic stormy skies, powerful nature, glowing light breaking through clouds, loose expressive oil paint.",
+  "realism": "Honest, everyday look with natural muted colors, careful accurate detail and plain daylight, no glamour or exaggeration.",
+  "impressionism": "Short broken dabs of pure color side by side, shimmering natural light, soft edges, colorful shadows in blues and purples.",
+  "pointillism": "Made entirely of tiny separate dots of pure color that blend in the eye; no lines or blended strokes anywhere.",
+  "post-impressionism": "Thick, bold, swirling or directional brushstrokes, strong outlines, vivid unnatural colors and a personal, expressive, almost rhythmic surface.",
+  "cubism": "Broken into flat geometric planes and angular facets, shown from several viewpoints at once, muted browns, grays and ochres, sharp edges.",
+  "surrealism": "Dreamlike and strange but painted very smoothly and realistically: impossible scale, floating or melting objects, long shadows, eerie clear light.",
+  "abstract expressionism": "Wild, energetic gestural paint: big drips, splatters and slashing strokes, bold color fields; the subject only loosely suggested.",
+  "pop art": "Flat bold primary colors, thick black comic-book outlines, Ben-Day halftone dots, high contrast, graphic poster look with no soft blending.",
+  "watercolor": "Transparent watery washes, soft bleeding edges, white paper showing through for highlights, light airy colors, visible paper texture.",
+  "oil painting": "Rich, buttery oil paint with visible thick strokes and texture, deep saturated colors and glossy depth on canvas.",
+  "charcoal": "Black and white charcoal drawing only, no color at all: smudged soft shading, strong dark blacks, rough paper texture, loose sketchy lines.",
+  "pastel": "Soft chalky pastel sticks on toned paper: powdery texture, gentle blended colors, visible strokes and paper grain.",
+  "cartoonish": "Bright cheerful cartoon illustration: simple rounded shapes, clean bold outlines, flat bright colors, friendly and playful.",
+};
+function look(style) { const k = String(style || "").toLowerCase().replace(/\s*\(.*\)\s*/g, "").trim(); return LOOKS[k] ? "Signs of " + style + " to show clearly: " + LOOKS[k] : ""; }
 
 // Per-visitor limit: paintings per hour (each one is a paid picture)
 const HOURLY_LIMIT = Number(process.env.PAINT_HOURLY_LIMIT || 40);
