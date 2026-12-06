@@ -902,13 +902,23 @@ function renderOtherStyles(){const box=$('#otherStyles');const all=MOVEMENTS.con
    <button class="primary" type="button" id="osGo">Paint it in these styles</button><div class="multi" id="osOut"></div>`;
   box.querySelectorAll('input[type=checkbox]').forEach(cb=>cb.onchange=()=>{const n=box.querySelectorAll('input:checked').length;if(n>Math.min(3,left())){cb.checked=false;say(left()<3?`You have ${left()} change${left()===1?'':'s'} left, so pick up to ${left()}.`:'Pick up to 3 styles at a time.')}});
   $('#osGo').onclick=otherStyles}
+/* Repaint in another style. Mr. Paul's own paintings are painted fresh from the idea plus a description of the scene,
+   because editing the picture keeps too much of the old style. Uploaded paintings are restyled from the picture itself. */
+function restyleReq(base,idx,style){
+  if(S.uploaded||!S.idea)return {image:imgPart(base),style};
+  const v=S.versions[idx]||{},extras=(S.extras||[]).slice(0,4);
+  if(idx>0&&v.label&&!/^In /.test(v.label))extras.push(v.label);
+  let desc=S.bd&&S.bdFor===idx&&S.bd.description?plain(S.bd.description):'';
+  let idea=S.idea;if(desc)idea=(S.idea+'. The scene: '+desc).slice(0,395);
+  return {idea,extras,style};
+}
 async function otherStyles(){const picked=[...$$('#otherStyles input:checked')].map(i=>i.value);if(!picked.length){say('Tick 1 to 3 styles first.');return}
   if(picked.length>left()){say(`You have ${left()} change${left()===1?'':'s'} left.`);return}if(S.busy)return;S.busy=1;
   const base=curC(),baseIdx=S.cur,out=$('#osOut');
   out.innerHTML=`<figure><img src="${base.toDataURL('image/jpeg',.85)}" alt=""><figcaption><b>Version ${baseIdx+1}: ${esc(S.style||'')}</b>Your current painting</figcaption></figure>`+picked.map((n,i)=>`<figure id="os${i}"><div class="waitBox" style="min-height:150px;color:var(--muted)"><span class="hg hg-sm"></span>${esc(short(n))}…</div></figure>`).join('');
   say('Mr. Paul is repainting your painting in '+picked.map(esc).join(', ')+'. They pop in one at a time.');
   await Promise.all(picked.map(async(n,i)=>{const f=$('#os'+i);
-    try{const [c,t]=await Promise.all([paint({image:imgPart(base),style:n}),coach('teach',{change:'the same painting repainted from '+(S.style||'its style')+' into '+n+'. Explain in 2-3 sentences what changed and why that is what '+n+' looks like',style:n}).catch(()=>null)]);
+    try{const [c,t]=await Promise.all([paint(restyleReq(base,baseIdx,n)),coach('teach',{change:'the same painting repainted from '+(S.style||'its style')+' into '+n+'. Explain in 2-3 sentences what changed and why that is what '+n+' looks like',style:n}).catch(()=>null)]);
       S.versions.push({c,label:'In '+n,lesson:t?`<p>${fmt(t.lesson)}</p>`:'',style:n});syncSteps();const vi=S.versions.length-1;
       f.innerHTML=`<img src="${c.toDataURL('image/jpeg',.85)}" alt="${esc(n)} version"><figcaption><b>${esc(n)}</b>${t?fmt(t.lesson):''}<br><button type="button" class="secondary" data-view="${vi}">View as version ${vi+1}</button></figcaption>`;
       f.querySelector('[data-view]').onclick=()=>{viewVersion(vi);$('#frameBox').scrollIntoView({behavior:'smooth'})}}
